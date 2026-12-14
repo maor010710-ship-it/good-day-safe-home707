@@ -1,0 +1,115 @@
+:root {
+  --bg: #0f0b18;
+  --surface: rgba(255, 255, 255, 0.045);
+  --surface-strong: rgba(22, 16, 36, 0.88);
+  --border: rgba(196, 181, 253, 0.14);
+  --ink: #f4f0ff;
+  --muted: #9e93bd;
+  --accent: #a78bfa;
+  --accent-soft: rgba(167, 139, 250, 0.16);
+  --accent-ink: #120c1f;
+  --glow-opacity: 0.26;
+  --radius: 14px;
+  --radius-sm: calc(var(--radius) * 0.65);
+  --font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --pad-shell: 18px;
+  --gap-shell: 14px;
+  --sidebar-w: 280px;
+  --bg-dim: 0.75;
+  color-scheme: dark;
+}
+
+body[data-mode="light"] {
+  --surface: rgba(20, 14, 38, 0.045);
+  --surface-strong: rgba(250, 248, 255, 0.94);
+  --border: rgba(109, 40, 217, 0.16);
+  --ink: #191326;
+  --muted: #645a80;
+  --accent-ink: #ffffff;
+  color-scheme: light;
+}
+
+body[data-surface="flat"] {
+  --surface: rgba(255, 255, 255, 0.03);
+}
+body[data-mode="light"][data-surface="flat"] {
+  --surface: rgba(20, 14, 38, 0.035);
+}
+
+body[data-density="compact"] {
+  --pad-shell: 10px;
+  --gap-shell: 8px;
+  --sidebar-w: 244px;
+}
+
+body[data-font="serif"] {
+  --font-family: "Georgia", "Times New Roman", serif;
+}
+body[data-font="mono"] {
+  --font-family: "JetBrains Mono", "Cascadia Code", "Consolas", monospace;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-family);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--bg);
+  overflow: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(850px 560px at 10% -8%, color-mix(in srgb, var(--accent) 45%, transparent), transparent 62%),
+    radial-gradient(760px 520px at 95% 108%, color-mix(in srgb, var(--accent) 32%, transparent), transparent 62%);
+  opacity: var(--glow-opacity);
+  transition: opacity 0.25s ease;
+}
+
+.custom-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.custom-bg.has-image {
+  opacity: 1;
+}
+
+.custom-bg-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: var(--bg);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.custom-bg.has-image + .custom-bg-scrim {
+  opacity: var(--bg-dim);
+}
+
+.hidden {
+  display: none !important;
+}
