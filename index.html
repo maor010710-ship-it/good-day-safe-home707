@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>NANA — Minimalist Anime &amp; Manga Sanctuary</title>
+  <meta name="description" content="A customizable purple minimalist web app for watching your own NANA anime episodes and reading NANA manga locally.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23130e1f'/%3E%3Cpath d='M32 14c5.5 0 10 4.5 10 10 0 8-10 22-10 22S22 32 22 24c0-5.5 4.5-10 10-10z' fill='none' stroke='%23a78bfa' stroke-width='3'/%3E%3Ccircle cx='32' cy='24' r='3.5' fill='%23c4b5fd'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles/theme.css">
+  <link rel="stylesheet" href="styles/app.css">
+</head>
+<body data-density="comfortable" data-surface="glass">
+  <div id="custom-bg" class="custom-bg" aria-hidden="true"></div>
+  <div id="custom-bg-scrim" class="custom-bg-scrim" aria-hidden="true"></div>
+
+  <div class="app-shell" id="app-shell">
+    <!-- Top Minimalist Bar -->
+    <header class="topbar" id="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">707</span>
+        <div class="brand-text">
+          <h1 id="brand-title">NANA</h1>
+          <span id="brand-subtitle" class="brand-sub">minimalist sanctuary</span>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" role="tablist" aria-label="Media mode">
+        <button type="button" class="mode-tab active" data-mode="anime" role="tab" aria-selected="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          <span>Anime</span>
+        </button>
+        <button type="button" class="mode-tab" data-mode="manga" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v18H6.5A2.5 2.5 0 0 1 4 18.5v-13zm9-2.5h4.5A2.5 2.5 0 0 1 20 5.5v13a2.5 2.5 0 0 1-2.5 2.5H13V3z"/></svg>
+          <span>Manga</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" id="btn-zen" class="icon-btn" title="Toggle Zen Mode (Z)" aria-label="Toggle Zen Mode">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="btn-label">Zen</span>
+        </button>
+        <button type="button" id="btn-customize" class="icon-btn accent-outline" title="Customize Minimalist Theme" aria-label="Customize Minimalist Theme">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18 1.5 1.5 0 0 0 1.5-1.5c0-.4-.15-.75-.4-1.02a1.48 1.48 0 0 1 .4-2.48H15a6 6 0 0 0 6-6c0-4.97-4.03-7-9-7z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="7.5" cy="11.5" r="1.2"/><circle cx="10.5" cy="7.8" r="1.2"/><circle cx="15" cy="8.2" r="1.2"/></svg>
+          <span class="btn-label">Customize</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ANIME WORKSPACE -->
+    <main class="workspace active" id="view-anime" role="tabpanel">
+      <aside class="sidebar" id="anime-sidebar">
+        <div class="sidebar-head">
+          <div class="sidebar-title-row">
+            <h2>Episodes</h2>
+            <span id="anime-count" class="pill-count">0 loaded</span>
+          </div>
+          <div class="search-wrap">
+            <input type="search" id="anime-search" placeholder="Filter episodes..." autocomplete="off">
+          </div>
+          <div class="loader-row">
+            <button type="button" id="anime-pick-files" class="btn-primary sm">Add Videos</button>
+            <button type="button" id="anime-pick-folder" class="btn-ghost sm">Add Folder</button>
+          </div>
+          <input type="file" id="anime-file-input" multiple accept="video/*,.mkv,.mp4,.webm,.m4v,.mov,.srt,.vtt" hidden>
+          <input type="file" id="anime-folder-input" webkitdirectory directory multiple hidden>
+        </div>
+
+        <ul class="item-list" id="anime-list">
+          <li class="empty-state">
+            Load your local NANA episode files (MP4, WebM, MKV) and matching .srt / .vtt subtitles.
+          </li>
+        </ul>
+
+        <div class="sidebar-foot">
+          <span id="anime-progress-summary">0 / 47 watched</span>
+          <button type="button" id="anime-clear-progress" class="text-btn" title="Reset watch progress">Reset</button>
+        </div>
+      </aside>
+
+      <section class="stage">
+        <div class="player-frame" id="anime-dropzone">
+          <div class="empty-hero" id="anime-empty">
+            <div class="hero-emblem" aria-hidden="true">NANA</div>
+            <h3>Drop your NANA episodes here</h3>
+            <p>Supports MP4, WebM, MKV &amp; MOV. Matching <code>.srt</code> or <code>.vtt</code> subtitles load automatically, and your resume timestamp stays saved locally.</p>
+            <div class="hero-actions">
+              <button type="button" id="anime-hero-pick" class="btn-primary">Choose Episode Files</button>
+              <button type="button" id="anime-hero-folder" class="btn-ghost">Open Episodes Folder</button>
+            </div>
+          </div>
+
+          <video id="anime-video" class="hidden" playsinline crossorigin="anonymous"></video>
+        </div>
+
+        <div class="controls-bar" id="anime-controls">
+          <div class="controls-left">
+            <button type="button" id="ctrl-prev" class="ctrl-btn" title="Previous episode (P)" aria-label="Previous episode">
+              <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+            </button>
+            <button type="button" id="ctrl-back" class="ctrl-btn" title="Back 10s (J)" aria-label="Back 10 seconds">
+              <svg viewBox="0 0 24 24"><path d="M12.5 8V4L7 9l5.5 5v-4c3.3 0 6 2.7 6 6s-2.7 6-6 6-6-2.7-6-6H4.5c0 4.4 3.6 8 8 8s8-3.6 8-8-3.6-8-8-8z"/></svg>
+            </button>
+            <button type="button" id="ctrl-play" class="ctrl-btn play-main" title="Play / Pause (Space)" aria-label="Play or pause">
+              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+            <button type="button" id="ctrl-fwd" class="ctrl-btn" title="Forward 10s (L)" aria-label="Forward 10 seconds">
+              <svg viewBox="0 0 24 24"><path d="M11.5 8V4l5.5 5-5.5 5v-4c-3.3 0-6 2.7-6 6s2.7 6 6 6 6-2.7 6-6h2c0 4.4-3.6 8-8 8s-8-3.6-8-8 3.6-8 8-8z"/></svg>
+            </button>
+            <button type="button" id="ctrl-next" class="ctrl-btn" title="Next episode (N)" aria-label="Next episode">
+              <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+            </button>
+          </div>
+
+          <div class="seek-group">
+            <span id="time-current" class="time-label">0:00</span>
+            <input type="range" id="seek-bar" min="0" max="1000" value="0" aria-label="Seek">
+            <span id="time-total" class="time-label">0:00</span>
+          </div>
+
+          <div class="controls-right">
+            <span id="now-playing" class="now-playing">No episode loaded</span>
+            <button type="button" id="ctrl-sub" class="btn-ghost xs" title="Attach .srt or .vtt subtitle">Subs</button>
+            <input type="file" id="anime-sub-input" accept=".srt,.vtt" hidden>
+            <select id="ctrl-speed" class="select-xs" aria-label="Playback speed" title="Playback speed">
+              <option value="0.75">0.75x</option>
+              <option value="1" selected>1x</option>
+              <option value="1.25">1.25x</option>
+              <option value="1.5">1.5x</option>
+              <option value="2">2x</option>
+            </select>
+            <button type="button" id="ctrl-mute" class="ctrl-btn sm" title="Mute (M)" aria-label="Mute">
+              <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+            </button>
+            <button type="button" id="ctrl-fs" class="ctrl-btn sm" title="Fullscreen (F)" aria-label="Fullscreen">
+              <svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- MANGA WORKSPACE -->
+    <main class="workspace" id="view-manga" role="tabpanel">
+      <aside class="sidebar" id="manga-sidebar">
+        <div class="sidebar-head">
+          <div class="sidebar-title-row">
+            <h2>Chapters</h2>
+            <span id="manga-count" class="pill-count">0 loaded</span>
+          </div>
+          <div class="search-wrap">
+            <input type="search" id="manga-search" placeholder="Filter chapters..." autocomplete="off">
+          </div>
+          <div class="loader-row">
+            <button type="button" id="manga-pick-files" class="btn-primary sm">Add CBZ / PDF</button>
+            <button type="button" id="manga-pick-folder" class="btn-ghost sm">Add Folder</button>
+          </div>
+          <input type="file" id="manga-file-input" multiple accept=".cbz,.zip,.pdf,image/*" hidden>
+          <input type="file" id="manga-folder-input" webkitdirectory directory multiple hidden>
+        </div>
+
+        <ul class="item-list" id="manga-list">
+          <li class="empty-state">
+            Load a NANA manga folder (images grouped by chapter), <code>.cbz</code> / <code>.zip</code> archives, or <code>.pdf</code> volumes.
+          </li>
+        </ul>
+
+        <div class="sidebar-foot">
+          <span id="manga-progress-summary">No chapter open</span>
+          <button type="button" id="manga-clear-progress" class="text-btn" title="Reset reading progress">Reset</button>
+        </div>
+      </aside>
+
+      <section class="stage">
+        <div class="manga-toolbar">
+          <div class="toolbar-group">
+            <button type="button" id="manga-prev-ch" class="btn-ghost xs" title="Previous Chapter">Prev Ch</button>
+            <span id="manga-chapter-label" class="now-playing">No chapter loaded</span>
+            <button type="button" id="manga-next-ch" class="btn-ghost xs" title="Next Chapter">Next Ch</button>
+          </div>
+
+          <div class="toolbar-group">
+            <select id="manga-layout" class="select-xs" aria-label="Reading layout" title="Reading layout">
+              <option value="single">Single Page</option>
+              <option value="spread">Double Spread</option>
+              <option value="strip">Vertical Strip</option>
+            </select>
+            <select id="manga-direction" class="select-xs" aria-label="Reading direction" title="Reading direction">
+              <option value="rtl">Manga RTL (←)</option>
+              <option value="ltr">Left-to-Right (→)</option>
+            </select>
+            <select id="manga-fit" class="select-xs" aria-label="Zoom fit mode" title="Zoom fit mode">
+              <option value="fit-height">Fit Height</option>
+              <option value="fit-width">Fit Width</option>
+              <option value="original">Original</option>
+            </select>
+          </div>
+
+          <div class="toolbar-group">
+            <button type="button" id="manga-prev-page" class="ctrl-btn sm" title="Previous Page">
+              <svg viewBox="0 0 24 24"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+            </button>
+            <span id="manga-page-indicator" class="time-label">0 / 0</span>
+            <button type="button" id="manga-next-page" class="ctrl-btn sm" title="Next Page">
+              <svg viewBox="0 0 24 24"><path d="M8.59 16.59 10 18l6-6-6-6-1.41 1.41L13.17 12z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="manga-viewport" id="manga-dropzone" tabindex="0">
+          <div class="empty-hero" id="manga-empty">
+            <div class="hero-emblem" aria-hidden="true">707</div>
+            <h3>Drop NANA manga chapters here</h3>
+            <p>Load a folder of chapter subfolders, individual <code>.cbz</code> / <code>.zip</code> volumes, page images, or <code>.pdf</code> files. Remembers your exact page locally.</p>
+            <div class="hero-actions">
+              <button type="button" id="manga-hero-pick" class="btn-primary">Choose CBZ / Images</button>
+              <button type="button" id="manga-hero-folder" class="btn-ghost">Open Manga Folder</button>
+            </div>
+          </div>
+
+          <div id="manga-pages" class="manga-pages hidden"></div>
+          <iframe id="manga-pdf" class="manga-pdf hidden" title="PDF Manga Reader"></iframe>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MINIMALIST CUSTOMIZER DRAWER -->
+  <div id="customizer-backdrop" class="drawer-backdrop hidden"></div>
+  <aside id="customizer-drawer" class="customizer-drawer hidden" aria-label="Customize minimalist appearance">
+    <div class="drawer-head">
+      <div>
+        <h3>Customize Minimalist</h3>
+        <p class="drawer-sub">Make it yours. Saved locally &amp; shareable.</p>
+      </div>
+      <button type="button" id="customizer-close" class="ctrl-btn sm" aria-label="Close customizer">
+        <svg viewBox="0 0 24 24"><path d="M18.3 5.71 12 12l6.3 6.29-1.41 1.42L10.59 13.41 4.29 19.71 2.88 18.29 9.17 12 2.88 5.71 4.29 4.29l6.3 6.3 6.3-6.3z"/></svg>
+      </button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="cust-section">
+        <label class="cust-label">Minimalist Presets</label>
+        <div class="preset-grid" id="preset-grid">
+          <button type="button" class="preset-chip" data-preset="nana-purple">Nana Purple</button>
+          <button type="button" class="preset-chip" data-preset="midnight-violet">Midnight Violet</button>
+          <button type="button" class="preset-chip" data-preset="sakura-plum">Sakura Plum</button>
+          <button type="button" class="preset-chip" data-preset="black-stones">Black Stones</button>
+          <button type="button" class="preset-chip" data-preset="daylight-lavender">Daylight</button>
+        </div>
+      </div>
+
+      <div class="cust-section two-col">
+        <div>
+          <label class="cust-label" for="cust-accent">Accent</label>
+          <input type="color" id="cust-accent" class="color-input">
+        </div>
+        <div>
+          <label class="cust-label" for="cust-bg">Canvas</label>
+          <input type="color" id="cust-bg" class="color-input">
+        </div>
+      </div>
+
+      <div class="cust-section">
+        <label class="cust-label" for="cust-surface">Surface Style</label>
+        <select id="cust-surface" class="select-full">
+          <option value="glass">Frosted Glass</option>
+          <option value="flat">Pure Flat Minimalist</option>
+        </select>
+      </div>
+
+      <div class="cust-section">
+        <label class="cust-label" for="cust-density">Layout Density</label>
+        <select id="cust-density" class="select-full">
+          <option value="comfortable">Airy Minimalist</option>
+          <option value="compact">Ultra-Compact</option>
+        </select>
+      </div>
+
+      <div class="cust-section">
+        <label class="cust-label" for="cust-font">Typography</label>
+        <select id="cust-font" class="select-full">
+          <option value="sans">Clean Sans</option>
+          <option value="serif">Editorial Serif</option>
+          <option value="mono">Minimal Mono</option>
+        </select>
+      </div>
+
+      <div class="cust-section">
+        <div class="cust-row-between">
+          <label class="cust-label" for="cust-radius">Corner Radius</label>
+          <span id="cust-radius-val" class="cust-val">14px</span>
+        </div>
+        <input type="range" id="cust-radius" min="0" max="24" step="2" class="range-full">
+      </div>
+
+      <div class="cust-section">
+        <div class="cust-row-between">
+          <label class="cust-label" for="cust-glow">Ambient Glow</label>
+          <span id="cust-glow-val" class="cust-val">26%</span>
+        </div>
+        <input type="range" id="cust-glow" min="0" max="60" step="2" class="range-full">
+      </div>
+
+      <div class="cust-section">
+        <label class="cust-label" for="cust-title">Custom Title &amp; Subtitle</label>
+        <div class="two-col">
+          <input type="text" id="cust-title" class="text-input" maxlength="24" placeholder="NANA">
+          <input type="text" id="cust-subtitle" class="text-input" maxlength="32" placeholder="minimalist sanctuary">
+        </div>
+      </div>
+
+      <div class="cust-section">
+        <label class="cust-label">Custom Wallpaper (Optional)</label>
+        <div class="loader-row">
+          <button type="button" id="cust-bg-pick" class="btn-ghost sm">Upload Image</button>
+          <button type="button" id="cust-bg-clear" class="btn-ghost sm">Clear</button>
+          <input type="file" id="cust-bg-file" accept="image/*" hidden>
+        </div>
+        <div class="cust-row-between mt-8">
+          <label class="cust-label" for="cust-bg-dim">Wallpaper Dim</label>
+          <span id="cust-bg-dim-val" class="cust-val">75%</span>
+        </div>
+        <input type="range" id="cust-bg-dim" min="20" max="95" step="5" class="range-full">
+      </div>
+
+      <div class="cust-section">
+        <label class="toggle-row">
+          <input type="checkbox" id="cust-hide-sidebar">
+          <span>Auto-hide episode/chapter sidebar</span>
+        </label>
+        <label class="toggle-row">
+          <input type="checkbox" id="cust-autoplay" checked>
+          <span>Auto-play next anime episode</span>
+        </label>
+      </div>
+
+      <div class="cust-section">
+        <label class="cust-label">Share / Backup Theme</label>
+        <div class="loader-row">
+          <button type="button" id="cust-export" class="btn-ghost sm">Export JSON</button>
+          <button type="button" id="cust-import" class="btn-ghost sm">Import JSON</button>
+          <button type="button" id="cust-reset" class="btn-ghost sm danger">Reset</button>
+          <input type="file" id="cust-import-file" accept=".json,application/json" hidden>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/subtitles.js"></script>
+  <script src="js/cbz.js"></script>
+  <script src="js/anime.js"></script>
+  <script src="js/manga.js"></script>
+  <script src="js/customizer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

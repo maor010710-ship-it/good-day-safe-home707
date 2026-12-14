@@ -1,0 +1,12 @@
+.DS_Store
+Thumbs.db
+node_modules/
+dist/
+Episodes/
+Manga/
+*.mp4
+*.mkv
+*.webm
+*.cbz
+*.cbr
+*.zip
